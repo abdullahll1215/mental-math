@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1e1b4b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="حساب ذهني">
+  <title>حساب ذهني</title>
+  <meta name="claude:search" content="A mobile mental math game in Arabic. Players solve addition, subtraction, multiplication and division problems on an on-screen number pad against a 30-second timer, with score, streak and saved best score. Dark indigo screen with yellow accents, similar to speed arithmetic drill apps.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <!-- الشاشة الرئيسية -->
+    <section id="screen-home" class="screen active">
+      <h1 class="logo"><span dir="ltr">+ − × ÷</span><br>حساب ذهني</h1>
+      <p class="sub">حل أكبر عدد من المسائل في ٣٠ ثانية</p>
+
+      <div class="card">
+        <h2>العمليات</h2>
+        <div class="ops" id="ops">
+          <button class="op on" data-op="+" aria-pressed="true">جمع <b dir="ltr">+</b></button>
+          <button class="op on" data-op="-" aria-pressed="true">طرح <b dir="ltr">−</b></button>
+          <button class="op on" data-op="*" aria-pressed="true">ضرب <b dir="ltr">×</b></button>
+          <button class="op on" data-op="/" aria-pressed="true">قسمة <b dir="ltr">÷</b></button>
+        </div>
+      </div>
+
+      <div class="best-box">أفضل نتيجة: <strong id="home-best">0</strong></div>
+
+      <button id="btn-start" class="btn primary big">ابدأ التحدي</button>
+    </section>
+
+    <!-- شاشة اللعب -->
+    <section id="screen-game" class="screen">
+      <header class="hud">
+        <div class="hud-item"><small>النتيجة</small><strong id="score">0</strong></div>
+        <div class="timer-wrap">
+          <svg viewBox="0 0 44 44" class="ring"><circle cx="22" cy="22" r="19" class="ring-bg"/><circle cx="22" cy="22" r="19" class="ring-fg" id="ring"/></svg>
+          <span id="time">30</span>
+        </div>
+        <div class="hud-item"><small>سلسلة</small><strong id="streak">0</strong></div>
+      </header>
+
+      <div class="problem" dir="ltr">
+        <div id="question">7 × 8</div>
+        <div id="answer" class="answer">&nbsp;</div>
+      </div>
+
+      <div class="keypad" id="keypad" dir="ltr">
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="del" class="fn" aria-label="مسح">⌫</button><button data-k="0">0</button><button data-k="skip" class="fn" aria-label="تخطي">تخطي</button>
+      </div>
+    </section>
+
+    <!-- شاشة النهاية -->
+    <section id="screen-over" class="screen">
+      <h2 class="over-title">انتهى الوقت!</h2>
+      <div class="final-score" id="final-score">0</div>
+      <p id="new-best" class="new-best" hidden>🎉 رقم قياسي جديد!</p>
+      <div class="stats">
+        <div><small>صح</small><strong id="st-correct">0</strong></div>
+        <div><small>خطأ</small><strong id="st-wrong">0</strong></div>
+        <div><small>أطول سلسلة</small><strong id="st-streak">0</strong></div>
+        <div><small>الأفضل</small><strong id="st-best">0</strong></div>
+      </div>
+      <button id="btn-again" class="btn primary big">العب مرة ثانية</button>
+      <button id="btn-home" class="btn ghost">الرئيسية</button>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
