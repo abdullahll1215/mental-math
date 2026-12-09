@@ -1,9 +1,16 @@
 // Bump VERSION whenever you change any file so phones pick up the update.
-const VERSION = 'mm-v2';
+const VERSION = 'mm-v3';
 const FILES = [
   './',
   './index.html',
+  './foundation.css',
   './style.css',
+  './fonts/plex-arabic-400.woff2',
+  './fonts/plex-arabic-500.woff2',
+  './fonts/plex-arabic-700.woff2',
+  './fonts/plex-latin-400.woff2',
+  './fonts/plex-latin-500.woff2',
+  './fonts/plex-latin-700.woff2',
   './app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',

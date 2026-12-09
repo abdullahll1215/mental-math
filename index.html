@@ -3,60 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#1e1b4b">
+  <meta name="theme-color" content="#f2f7ff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="حساب ذهني">
   <title>حساب ذهني</title>
-  <meta name="claude:search" content="A mobile mental math game in Arabic. Players solve addition, subtraction, multiplication and division problems on an on-screen number pad against a 30-second timer, with score, streak and saved best score. Dark indigo screen with yellow accents, similar to speed arithmetic drill apps.">
+  <meta name="claude:search" content="A mobile mental math game in Arabic. Players solve addition, subtraction, multiplication and division problems on an on-screen number pad against a 30-second timer, with score, streak and saved best score. Light blue and white screens with soft pastel colours per operation, a home page, then difficulty and operation pickers, similar to speed arithmetic drill apps.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="foundation.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="app">
-    <!-- الشاشة ١: الصعوبة -->
+
+    <!-- ١. الصفحة الرئيسية -->
     <section id="screen-home" class="screen active">
-      <h1 class="logo"><span dir="ltr">+ − × ÷</span><br>حساب ذهني</h1>
-      <p class="sub">حل أكبر عدد من المسائل في ٣٠ ثانية</p>
-      <h2 class="step">اختر الصعوبة</h2>
-      <div class="choices" id="levels">
-        <button class="choice lv-easy" data-level="easy"><span class="c-title">سهل</span><span class="c-desc">أرقام صغيرة وجدول الضرب لين ٩</span></button>
-        <button class="choice lv-medium" data-level="medium"><span class="c-title">متوسط</span><span class="c-desc">أرقام لين ١٠٠ وجدول الضرب لين ١٢</span></button>
-        <button class="choice lv-hard" data-level="hard"><span class="c-title">صعب</span><span class="c-desc">أرقام لين ٥٠٠ وضرب لين ٢٠</span></button>
+      <div class="hero">
+        <div class="app-mark" aria-hidden="true" dir="ltr">
+          <span>+</span><span>−</span><span>×</span><span>÷</span>
+        </div>
+        <h1 class="app-name">حساب ذهني</h1>
+        <p class="tagline">درّب مخك في ٣٠ ثانية</p>
+      </div>
+
+      <div class="card home-stats">
+        <div class="stat"><small>أفضل نتيجة</small><strong id="home-best">0</strong></div>
+        <div class="divider"></div>
+        <div class="stat"><small>ألعاب لعبتها</small><strong id="home-games">0</strong></div>
+        <div class="divider"></div>
+        <div class="stat"><small>إجابات صح</small><strong id="home-correct">0</strong></div>
+      </div>
+
+      <div class="home-actions">
+        <button id="btn-play" class="btn btn-primary btn-lg btn-block">ابدأ اللعب</button>
+        <button id="btn-continue" class="btn btn-secondary btn-block" hidden>العب آخر اختيار: <span id="continue-label"></span></button>
+      </div>
+
+      <ol class="how">
+        <li><b>١</b>اختر الصعوبة</li>
+        <li><b>٢</b>اختر العملية</li>
+        <li><b>٣</b>حل أكثر شي في ٣٠ ثانية</li>
+      </ol>
+    </section>
+
+    <!-- ٢. الصعوبة -->
+    <section id="screen-level" class="screen">
+      <div class="topbar">
+        <button class="btn btn-ghost back" data-go="home">→ رجوع</button>
+        <span class="step-dots"><i class="on"></i><i></i></span>
+      </div>
+      <h2 class="screen-title">اختر الصعوبة</h2>
+      <div class="list" id="levels">
+        <button class="choice tone-mint" data-level="easy">
+          <span class="choice-icon">١</span>
+          <span class="choice-text"><b>سهل</b><small>أرقام لين ٢٠ وجدول الضرب لين ٩</small></span>
+        </button>
+        <button class="choice tone-sun" data-level="medium">
+          <span class="choice-icon">٢</span>
+          <span class="choice-text"><b>متوسط</b><small>أرقام لين ١٠٠ وجدول الضرب لين ١٢</small></span>
+        </button>
+        <button class="choice tone-rose" data-level="hard">
+          <span class="choice-icon">٣</span>
+          <span class="choice-text"><b>صعب</b><small>أرقام لين ٥٠٠ وضرب لين ٢٠</small></span>
+        </button>
       </div>
     </section>
 
-    <!-- الشاشة ٢: العملية -->
+    <!-- ٣. العملية -->
     <section id="screen-mode" class="screen">
       <div class="topbar">
-        <button class="back" id="btn-back" aria-label="رجوع">→ رجوع</button>
+        <button class="btn btn-ghost back" data-go="level">→ رجوع</button>
         <span class="badge" id="level-badge">سهل</span>
       </div>
-      <h2 class="step">وش تبي تلعب؟</h2>
+      <h2 class="screen-title">وش تبي تلعب؟</h2>
       <div class="modes" id="modes">
-        <button class="mode" data-mode="*"><b dir="ltr">×</b><span>ضرب</span><small>أفضل: <i data-best="*">0</i></small></button>
-        <button class="mode" data-mode="/"><b dir="ltr">÷</b><span>قسمة</span><small>أفضل: <i data-best="/">0</i></small></button>
-        <button class="mode" data-mode="+"><b dir="ltr">+</b><span>جمع</span><small>أفضل: <i data-best="+">0</i></small></button>
-        <button class="mode" data-mode="-"><b dir="ltr">−</b><span>طرح</span><small>أفضل: <i data-best="-">0</i></small></button>
+        <button class="mode tone-lilac" data-mode="*"><b dir="ltr">×</b><span>ضرب</span><small>أفضل: <i data-best="*">0</i></small></button>
+        <button class="mode tone-sun" data-mode="/"><b dir="ltr">÷</b><span>قسمة</span><small>أفضل: <i data-best="/">0</i></small></button>
+        <button class="mode tone-mint" data-mode="+"><b dir="ltr">+</b><span>جمع</span><small>أفضل: <i data-best="+">0</i></small></button>
+        <button class="mode tone-rose" data-mode="-"><b dir="ltr">−</b><span>طرح</span><small>أفضل: <i data-best="-">0</i></small></button>
         <button class="mode mixed" data-mode="mix"><b dir="ltr">+ − × ÷</b><span>مخلوط</span><small>أفضل: <i data-best="mix">0</i></small></button>
       </div>
     </section>
 
-    <!-- شاشة اللعب -->
+    <!-- ٤. اللعب -->
     <section id="screen-game" class="screen">
       <header class="hud">
-        <div class="hud-item"><small>النتيجة</small><strong id="score">0</strong></div>
+        <button class="quit" id="btn-quit" aria-label="إنهاء">✕</button>
+        <div class="stat"><small>النتيجة</small><strong id="score">0</strong></div>
         <div class="timer-wrap">
           <svg viewBox="0 0 44 44" class="ring"><circle cx="22" cy="22" r="19" class="ring-bg"/><circle cx="22" cy="22" r="19" class="ring-fg" id="ring"/></svg>
           <span id="time">30</span>
         </div>
-        <div class="hud-item"><small>سلسلة</small><strong id="streak">0</strong></div>
+        <div class="stat"><small>سلسلة</small><strong id="streak">0</strong></div>
+        <span class="badge" id="game-badge"></span>
       </header>
 
-      <div class="problem" dir="ltr">
+      <div class="problem card" dir="ltr">
         <div id="question">7 × 8</div>
         <div id="answer" class="answer">&nbsp;</div>
       </div>
@@ -69,21 +115,25 @@
       </div>
     </section>
 
-    <!-- شاشة النهاية -->
+    <!-- ٥. النهاية -->
     <section id="screen-over" class="screen">
-      <h2 class="over-title">انتهى الوقت!</h2>
-      <p class="sub" id="over-mode"></p>
-      <div class="final-score" id="final-score">0</div>
-      <p id="new-best" class="new-best" hidden>🎉 رقم قياسي جديد!</p>
-      <div class="stats">
-        <div><small>صح</small><strong id="st-correct">0</strong></div>
-        <div><small>خطأ</small><strong id="st-wrong">0</strong></div>
-        <div><small>أطول سلسلة</small><strong id="st-streak">0</strong></div>
-        <div><small>الأفضل</small><strong id="st-best">0</strong></div>
+      <div class="card result">
+        <p class="result-label">انتهى الوقت!</p>
+        <span class="badge" id="over-mode"></span>
+        <div class="final-score" id="final-score">0</div>
+        <p id="new-best" class="new-best" hidden>رقم قياسي جديد!</p>
+        <div class="stats">
+          <div class="stat"><small>صح</small><strong id="st-correct">0</strong></div>
+          <div class="stat"><small>خطأ</small><strong id="st-wrong">0</strong></div>
+          <div class="stat"><small>أطول سلسلة</small><strong id="st-streak">0</strong></div>
+          <div class="stat"><small>الأفضل</small><strong id="st-best">0</strong></div>
+        </div>
       </div>
-      <button id="btn-again" class="btn primary big">العب مرة ثانية</button>
-      <button id="btn-mode" class="btn ghost">غيّر العملية</button>
-      <button id="btn-home" class="btn ghost">غيّر الصعوبة</button>
+      <button id="btn-again" class="btn btn-primary btn-lg btn-block">العب مرة ثانية</button>
+      <div class="row">
+        <button id="btn-mode" class="btn btn-secondary">غيّر العملية</button>
+        <button id="btn-home" class="btn btn-secondary">الرئيسية</button>
+      </div>
     </section>
   </main>
   <script src="app.js"></script>

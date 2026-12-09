@@ -5,11 +5,11 @@
   const SYMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷' };
 
   const $ = (id) => document.getElementById(id);
-  const screens = { home: $('screen-home'), mode: $('screen-mode'), game: $('screen-game'), over: $('screen-over') };
+  const screens = { home: $('screen-home'), level: $('screen-level'), mode: $('screen-mode'), game: $('screen-game'), over: $('screen-over') };
   const LEVELS = {
-    easy: { name: 'سهل', base: 0, color: '#4ade80' },
-    medium: { name: 'متوسط', base: 2, color: '#facc15' },
-    hard: { name: 'صعب', base: 4, color: '#f87171' }
+    easy: { name: 'سهل', base: 0, tone: 'tone-mint' },
+    medium: { name: 'متوسط', base: 2, tone: 'tone-sun' },
+    hard: { name: 'صعب', base: 4, tone: 'tone-rose' }
   };
   const MODE_NAME = { '+': 'جمع', '-': 'طرح', '*': 'ضرب', '/': 'قسمة', mix: 'مخلوط' };
 
@@ -24,6 +24,15 @@
     try { return parseInt(localStorage.getItem(bestKey(lv, m)) || '0', 10); } catch (_) { return 0; }
   };
   const setBest = (v) => { try { localStorage.setItem(bestKey(), String(v)); } catch (_) {} };
+  const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
+  const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  // Totals across all games, shown on the home page.
+  const getStats = () => readJSON('mm-stats', { games: 0, correct: 0, best: 0 });
+
+  function setBadge(el, text, tone) {
+    el.textContent = text;
+    el.className = 'badge ' + tone;
+  }
 
   // ---------- helpers ----------
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -59,12 +68,39 @@
     return { text: `${a} ${SYMBOL[op]} ${b}`, ans };
   }
 
+  // ---------- home ----------
+  function openHome() {
+    const st = getStats();
+    $('home-best').textContent = st.best;
+    $('home-games').textContent = st.games;
+    $('home-correct').textContent = st.correct;
+    const last = readJSON('mm-last', null);
+    const cont = $('btn-continue');
+    if (last && LEVELS[last.level] && MODE_NAME[last.mode]) {
+      $('continue-label').textContent = `${MODE_NAME[last.mode]} · ${LEVELS[last.level].name}`;
+      cont.hidden = false;
+    } else {
+      cont.hidden = true;
+    }
+    show('home');
+  }
+
+  $('btn-play').addEventListener('click', () => show('level'));
+  $('btn-continue').addEventListener('click', () => {
+    const last = readJSON('mm-last', null);
+    if (!last) return;
+    level = last.level; mode = last.mode;
+    start();
+  });
+
+  // Back buttons: data-go names the screen to return to.
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.go === 'home') openHome(); else show(b.dataset.go);
+  }));
+
   // ---------- difficulty & mode screens ----------
   function openModes() {
-    const lv = LEVELS[level];
-    const badge = $('level-badge');
-    badge.textContent = lv.name;
-    badge.style.setProperty('--lv', lv.color);
+    setBadge($('level-badge'), LEVELS[level].name, LEVELS[level].tone);
     document.querySelectorAll('[data-best]').forEach((el) => { el.textContent = getBest(level, el.dataset.best); });
     show('mode');
   }
@@ -83,13 +119,13 @@
     start();
   });
 
-  $('btn-back').addEventListener('click', () => show('home'));
-
   // ---------- game ----------
   function start() {
     state = { score: 0, wrong: 0, streak: 0, maxStreak: 0, input: '', problem: null, endAt: Date.now() + DURATION * 1000, over: false };
     $('score').textContent = '0';
     $('streak').textContent = '0';
+    setBadge($('game-badge'), `${MODE_NAME[mode]} · ${LEVELS[level].name}`, LEVELS[level].tone);
+    writeJSON('mm-last', { level, mode });
     next();
     show('game');
     clearInterval(tick);
@@ -164,13 +200,15 @@
     const best = getBest(level, mode);
     const isNew = state.score > best;
     if (isNew) setBest(state.score);
+    const st = getStats();
+    writeJSON('mm-stats', { games: st.games + 1, correct: st.correct + state.score, best: Math.max(st.best, state.score) });
     $('final-score').textContent = state.score;
     $('new-best').hidden = !isNew;
     $('st-correct').textContent = state.score;
     $('st-wrong').textContent = state.wrong;
     $('st-streak').textContent = state.maxStreak;
     $('st-best').textContent = Math.max(best, state.score);
-    $('over-mode').textContent = `${MODE_NAME[mode]} · ${LEVELS[level].name}`;
+    setBadge($('over-mode'), `${MODE_NAME[mode]} · ${LEVELS[level].name}`, LEVELS[level].tone);
     show('over');
   }
 
@@ -192,7 +230,15 @@
 
   $('btn-again').addEventListener('click', start);
   $('btn-mode').addEventListener('click', openModes);
-  $('btn-home').addEventListener('click', () => show('home'));
+  $('btn-home').addEventListener('click', openHome);
+  $('btn-quit').addEventListener('click', () => {
+    if (!state || state.over) return;
+    state.over = true; // quitting doesn't count as a game
+    clearInterval(tick);
+    openHome();
+  });
+
+  openHome();
 
   // ---------- offline ----------
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
