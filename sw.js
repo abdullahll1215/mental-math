@@ -1,5 +1,5 @@
 // Bump VERSION whenever you change any file so phones pick up the update.
-const VERSION = 'mm-v3';
+const VERSION = 'mm-v4';
 const FILES = [
   './',
   './index.html',

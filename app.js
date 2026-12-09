@@ -68,6 +68,26 @@
     return { text: `${a} ${SYMBOL[op]} ${b}`, ans };
   }
 
+  // ---------- theme ----------
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    themeMeta.setAttribute('content', t === 'dark' ? '#0c1424' : '#f2f7ff');
+    $('theme-label').textContent = t === 'dark' ? 'فاتح' : 'داكن'; // names the mode the button switches to
+  }
+  applyTheme(document.documentElement.dataset.theme || 'light');
+  $('btn-theme').addEventListener('click', () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('mm-theme', t); } catch (_) {}
+    applyTheme(t);
+  });
+  // Follow the phone's setting until the player picks one.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('mm-theme'); } catch (_) {}
+    if (!saved) applyTheme(e.matches ? 'dark' : 'light');
+  });
+
   // ---------- home ----------
   function openHome() {
     const st = getStats();

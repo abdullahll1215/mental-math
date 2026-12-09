@@ -51,6 +51,13 @@
   --border:      var(--line);
   --success:     #18a06a;
   --danger:      #e04a5f;
+  --heading:     var(--blue-900);  /* العناوين والمسألة */
+  --soft:        var(--blue-50);   /* خلفية خفيفة داخل البطاقات */
+  --soft-border: var(--blue-200);
+  --track:       var(--blue-100);  /* خلفية العداد وضغط الأزرار */
+  --glow:        var(--blue-100);  /* التوهج أعلى الشاشة */
+  --on-primary-2: var(--blue-100); /* نص ثانوي فوق الأزرق */
+  color-scheme: light;
 
   /* ---------- الخطوط والأحجام ---------- */
   --font: "Plex Arabic", -apple-system, "SF Arabic", "Geeza Pro", system-ui, sans-serif;
@@ -91,6 +98,43 @@
   /* ---------- الأحجام الثابتة ---------- */
   --tap: 48px;        /* أقل حجم للمس */
   --max-w: 460px;     /* عرض المحتوى */
+}
+
+/* =========================================================
+   الوضع الداكن: نفس الأدوار بقيم ليلية.
+   يتفعل لما يكون <html data-theme="dark">
+   ========================================================= */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:          #0c1424;
+  --surface:     #152039;
+  --surface-2:   #1c2b4a;
+  --primary:     #4a8cff;
+  --primary-press: #3577ee;
+  --text:        #e9effb;
+  --text-2:      #a2b0cb;
+  --text-3:      #6e7e9d;
+  --border:      #24355a;
+  --success:     #3fd49a;
+  --danger:      #ff6f84;
+  --heading:     #f3f7ff;
+  --soft:        #101a2f;
+  --soft-border: #2b4472;
+  --track:       #21345a;
+  --glow:        rgba(74, 140, 255, 0.20);
+  --on-primary-2: #dbe8ff;
+
+  /* الألوان الخفيفة تصير خلفيات داكنة ملونة ونصوص أفتح */
+  --mint-50:  #11302a;  --mint-600:  #55dea4;
+  --rose-50:  #3a1a29;  --rose-600:  #ff86a0;
+  --lilac-50: #262049;  --lilac-600: #ab9bff;
+  --sun-50:   #33290f;  --sun-600:   #f4c050;
+  --sky-50:   #0f2f48;  --sky-600:   #63c7f2;
+  --blue-100: #1c2f55;  --blue-600:  #7fb0ff;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-primary: 0 8px 22px rgba(74, 140, 255, 0.28);
 }
 
 /* =========================================================
