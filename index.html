@@ -17,24 +17,32 @@
 </head>
 <body>
   <main id="app">
-    <!-- الشاشة الرئيسية -->
+    <!-- الشاشة ١: الصعوبة -->
     <section id="screen-home" class="screen active">
       <h1 class="logo"><span dir="ltr">+ − × ÷</span><br>حساب ذهني</h1>
       <p class="sub">حل أكبر عدد من المسائل في ٣٠ ثانية</p>
-
-      <div class="card">
-        <h2>العمليات</h2>
-        <div class="ops" id="ops">
-          <button class="op on" data-op="+" aria-pressed="true">جمع <b dir="ltr">+</b></button>
-          <button class="op on" data-op="-" aria-pressed="true">طرح <b dir="ltr">−</b></button>
-          <button class="op on" data-op="*" aria-pressed="true">ضرب <b dir="ltr">×</b></button>
-          <button class="op on" data-op="/" aria-pressed="true">قسمة <b dir="ltr">÷</b></button>
-        </div>
+      <h2 class="step">اختر الصعوبة</h2>
+      <div class="choices" id="levels">
+        <button class="choice lv-easy" data-level="easy"><span class="c-title">سهل</span><span class="c-desc">أرقام صغيرة وجدول الضرب لين ٩</span></button>
+        <button class="choice lv-medium" data-level="medium"><span class="c-title">متوسط</span><span class="c-desc">أرقام لين ١٠٠ وجدول الضرب لين ١٢</span></button>
+        <button class="choice lv-hard" data-level="hard"><span class="c-title">صعب</span><span class="c-desc">أرقام لين ٥٠٠ وضرب لين ٢٠</span></button>
       </div>
+    </section>
 
-      <div class="best-box">أفضل نتيجة: <strong id="home-best">0</strong></div>
-
-      <button id="btn-start" class="btn primary big">ابدأ التحدي</button>
+    <!-- الشاشة ٢: العملية -->
+    <section id="screen-mode" class="screen">
+      <div class="topbar">
+        <button class="back" id="btn-back" aria-label="رجوع">→ رجوع</button>
+        <span class="badge" id="level-badge">سهل</span>
+      </div>
+      <h2 class="step">وش تبي تلعب؟</h2>
+      <div class="modes" id="modes">
+        <button class="mode" data-mode="*"><b dir="ltr">×</b><span>ضرب</span><small>أفضل: <i data-best="*">0</i></small></button>
+        <button class="mode" data-mode="/"><b dir="ltr">÷</b><span>قسمة</span><small>أفضل: <i data-best="/">0</i></small></button>
+        <button class="mode" data-mode="+"><b dir="ltr">+</b><span>جمع</span><small>أفضل: <i data-best="+">0</i></small></button>
+        <button class="mode" data-mode="-"><b dir="ltr">−</b><span>طرح</span><small>أفضل: <i data-best="-">0</i></small></button>
+        <button class="mode mixed" data-mode="mix"><b dir="ltr">+ − × ÷</b><span>مخلوط</span><small>أفضل: <i data-best="mix">0</i></small></button>
+      </div>
     </section>
 
     <!-- شاشة اللعب -->
@@ -64,6 +72,7 @@
     <!-- شاشة النهاية -->
     <section id="screen-over" class="screen">
       <h2 class="over-title">انتهى الوقت!</h2>
+      <p class="sub" id="over-mode"></p>
       <div class="final-score" id="final-score">0</div>
       <p id="new-best" class="new-best" hidden>🎉 رقم قياسي جديد!</p>
       <div class="stats">
@@ -73,7 +82,8 @@
         <div><small>الأفضل</small><strong id="st-best">0</strong></div>
       </div>
       <button id="btn-again" class="btn primary big">العب مرة ثانية</button>
-      <button id="btn-home" class="btn ghost">الرئيسية</button>
+      <button id="btn-mode" class="btn ghost">غيّر العملية</button>
+      <button id="btn-home" class="btn ghost">غيّر الصعوبة</button>
     </section>
   </main>
   <script src="app.js"></script>

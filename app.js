@@ -5,21 +5,25 @@
   const SYMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷' };
 
   const $ = (id) => document.getElementById(id);
-  const screens = { home: $('screen-home'), game: $('screen-game'), over: $('screen-over') };
+  const screens = { home: $('screen-home'), mode: $('screen-mode'), game: $('screen-game'), over: $('screen-over') };
+  const LEVELS = {
+    easy: { name: 'سهل', base: 0, color: '#4ade80' },
+    medium: { name: 'متوسط', base: 2, color: '#facc15' },
+    hard: { name: 'صعب', base: 4, color: '#f87171' }
+  };
+  const MODE_NAME = { '+': 'جمع', '-': 'طرح', '*': 'ضرب', '/': 'قسمة', mix: 'مخلوط' };
 
-  let ops = ['+', '-', '*', '/'];
+  let level = 'easy';
+  let mode = 'mix';
   let state = null;
   let tick = null;
 
   // ---------- storage ----------
-  const bestKey = () => 'mm-best-' + [...ops].sort().join('');
-  const getBest = () => parseInt(localStorage.getItem(bestKey()) || '0', 10);
-  const setBest = (v) => localStorage.setItem(bestKey(), String(v));
-
-  try {
-    const saved = JSON.parse(localStorage.getItem('mm-ops') || 'null');
-    if (Array.isArray(saved) && saved.length) ops = saved;
-  } catch (_) {}
+  const bestKey = (lv = level, m = mode) => `mm-best-${lv}-${m}`;
+  const getBest = (lv, m) => {
+    try { return parseInt(localStorage.getItem(bestKey(lv, m)) || '0', 10); } catch (_) { return 0; }
+  };
+  const setBest = (v) => { try { localStorage.setItem(bestKey(), String(v)); } catch (_) {} };
 
   // ---------- helpers ----------
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -33,48 +37,53 @@
     if (navigator.vibrate) navigator.vibrate(ms);
   }
 
-  // Difficulty grows every 5 correct answers.
-  function makeProblem(level) {
+  // Each difficulty covers two steps of the tables; it moves up one step after 5 correct.
+  function makeProblem(step) {
+    const ops = mode === 'mix' ? ['+', '-', '*', '/'] : [mode];
     const op = ops[rand(0, ops.length - 1)];
     let a, b, ans;
-    const addMax = [10, 20, 50, 100, 200][Math.min(level, 4)];
-    const mulMax = [5, 9, 12, 15, 20][Math.min(level, 4)];
+    const addMax = [10, 20, 50, 100, 200, 500][step];
+    const mulMax = [5, 9, 10, 12, 15, 20][step];
+    const addMin = step >= 2 ? Math.floor(addMax / 5) : 1; // bigger levels skip tiny numbers
+    const mulMin = step >= 4 ? 4 : 2;
     switch (op) {
       case '+':
-        a = rand(1, addMax); b = rand(1, addMax); ans = a + b; break;
+        a = rand(addMin, addMax); b = rand(addMin, addMax); ans = a + b; break;
       case '-':
-        a = rand(2, addMax); b = rand(1, a); ans = a - b; break; // never negative
+        a = rand(addMin * 2, addMax); b = rand(addMin, a - 1); ans = a - b; break; // never negative
       case '*':
-        a = rand(2, mulMax); b = rand(2, Math.min(mulMax, 12)); ans = a * b; break;
+        a = rand(mulMin, mulMax); b = rand(mulMin, Math.min(mulMax, 12)); ans = a * b; break;
       case '/':
-        b = rand(2, Math.min(mulMax, 12)); ans = rand(1, mulMax); a = b * ans; break; // always whole
+        b = rand(mulMin, Math.min(mulMax, 12)); ans = rand(mulMin, mulMax); a = b * ans; break; // always whole
     }
     return { text: `${a} ${SYMBOL[op]} ${b}`, ans };
   }
 
-  // ---------- home ----------
-  function renderOps() {
-    document.querySelectorAll('.op').forEach((btn) => {
-      const on = ops.includes(btn.dataset.op);
-      btn.classList.toggle('on', on);
-      btn.setAttribute('aria-pressed', on);
-    });
-    $('home-best').textContent = getBest();
+  // ---------- difficulty & mode screens ----------
+  function openModes() {
+    const lv = LEVELS[level];
+    const badge = $('level-badge');
+    badge.textContent = lv.name;
+    badge.style.setProperty('--lv', lv.color);
+    document.querySelectorAll('[data-best]').forEach((el) => { el.textContent = getBest(level, el.dataset.best); });
+    show('mode');
   }
 
-  $('ops').addEventListener('click', (e) => {
-    const btn = e.target.closest('.op');
+  $('levels').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-level]');
     if (!btn) return;
-    const op = btn.dataset.op;
-    if (ops.includes(op)) {
-      if (ops.length === 1) { btn.classList.add('shake'); setTimeout(() => btn.classList.remove('shake'), 400); return; }
-      ops = ops.filter((o) => o !== op);
-    } else {
-      ops.push(op);
-    }
-    localStorage.setItem('mm-ops', JSON.stringify(ops));
-    renderOps();
+    level = btn.dataset.level;
+    openModes();
   });
+
+  $('modes').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn) return;
+    mode = btn.dataset.mode;
+    start();
+  });
+
+  $('btn-back').addEventListener('click', () => show('home'));
 
   // ---------- game ----------
   function start() {
@@ -89,7 +98,7 @@
   }
 
   function next() {
-    state.problem = makeProblem(Math.floor(state.score / 5));
+    state.problem = makeProblem(LEVELS[level].base + Math.min(1, Math.floor(state.score / 5)));
     state.input = '';
     state.locked = false;
     $('question').textContent = state.problem.text;
@@ -152,7 +161,7 @@
     if (state.over) return;
     state.over = true;
     clearInterval(tick);
-    const best = getBest();
+    const best = getBest(level, mode);
     const isNew = state.score > best;
     if (isNew) setBest(state.score);
     $('final-score').textContent = state.score;
@@ -161,6 +170,7 @@
     $('st-wrong').textContent = state.wrong;
     $('st-streak').textContent = state.maxStreak;
     $('st-best').textContent = Math.max(best, state.score);
+    $('over-mode').textContent = `${MODE_NAME[mode]} · ${LEVELS[level].name}`;
     show('over');
   }
 
@@ -180,11 +190,9 @@
     else if (e.key === 'Enter') press('skip');
   });
 
-  $('btn-start').addEventListener('click', start);
   $('btn-again').addEventListener('click', start);
-  $('btn-home').addEventListener('click', () => { renderOps(); show('home'); });
-
-  renderOps();
+  $('btn-mode').addEventListener('click', openModes);
+  $('btn-home').addEventListener('click', () => show('home'));
 
   // ---------- offline ----------
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

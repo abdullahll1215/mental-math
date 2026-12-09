@@ -115,3 +115,37 @@ html, body {
   .keypad button { height: 54px; }
   .logo { font-size: 32px; }
 }
+
+/* ---------- difficulty & mode screens ---------- */
+.step { margin: 6px 0 0; font-size: 20px; }
+.choices { display: flex; flex-direction: column; gap: 12px; }
+.choice {
+  font: inherit; color: var(--text); text-align: right; cursor: pointer;
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 4px;
+  box-shadow: inset -8px 0 0 var(--lv);
+}
+.c-title { font-size: 24px; font-weight: 800; color: var(--lv); }
+.c-desc { font-size: 15px; color: var(--muted); }
+.lv-easy { --lv: #4ade80; }
+.lv-medium { --lv: var(--accent); }
+.lv-hard { --lv: #f87171; }
+.choice:active, .mode:active { transform: scale(0.97); }
+
+#screen-mode { justify-content: center; }
+.topbar { display: flex; justify-content: space-between; align-items: center; }
+.back { font: inherit; font-size: 17px; color: var(--muted); background: none; border: 0; padding: 10px 0; cursor: pointer; }
+.badge { padding: 6px 14px; border-radius: 999px; font-weight: 800; color: #1e1b4b; background: var(--lv, var(--accent)); }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode {
+  font: inherit; color: var(--text); cursor: pointer;
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.mode b { font-size: 38px; color: var(--accent); line-height: 1.1; }
+.mode span { font-size: 20px; font-weight: 700; }
+.mode small { font-size: 13px; color: var(--muted); }
+.mode i { font-style: normal; color: var(--text); font-weight: 700; }
+.mode.mixed { grid-column: 1 / -1; background: var(--accent); border-color: var(--accent); color: #1e1b4b; }
+.mode.mixed b { font-size: 28px; color: #1e1b4b; letter-spacing: 4px; }
+.mode.mixed small, .mode.mixed i { color: #1e1b4b; }
