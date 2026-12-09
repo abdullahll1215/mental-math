@@ -108,6 +108,21 @@ body {
 .mode.mixed b { width: auto; height: auto; background: none; color: var(--white); font-size: 24px; letter-spacing: 4px; margin: 0; }
 .mode.mixed small, .mode.mixed i { color: var(--on-primary-2); }
 
+/* اختيار بالوقت / بدون وقت */
+.segmented {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-1); padding: var(--sp-1);
+  background: var(--surface-2); border-radius: var(--r-md);
+}
+.segmented button {
+  font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--text-2);
+  min-height: 44px; border: 0; border-radius: var(--r-sm); background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+}
+.segmented svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.segmented button[aria-checked="true"] { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-1); }
+.timing-hint { margin: calc(-1 * var(--sp-2)) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
+.modes.untimed small { visibility: hidden; }
+
 /* ---------- ٤. اللعب ---------- */
 .hud { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; gap: var(--sp-2); }
 .quit {
@@ -121,6 +136,9 @@ body {
 .ring-bg { stroke: var(--track); }
 .ring-fg { stroke: var(--primary); stroke-linecap: round; transition: stroke-dashoffset 0.1s linear, stroke var(--dur); }
 .ring-fg.low { stroke: var(--danger); }
+.untimed .ring-fg { stroke: var(--soft-border); }
+.untimed #time { font-size: var(--fs-md); }
+.answer.reveal { color: var(--text-3); border-style: dashed; }
 #time { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; font-weight: var(--fw-bold); color: var(--heading); font-variant-numeric: tabular-nums; }
 
 .problem { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--sp-3); min-height: 180px; }

@@ -94,6 +94,11 @@
         <span class="badge" id="level-badge">سهل</span>
       </div>
       <h2 class="screen-title">وش تبي تلعب؟</h2>
+      <div class="segmented" id="timing" role="radiogroup" aria-label="طريقة اللعب">
+        <button role="radio" data-timed="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>بالوقت ٣٠ ثانية</button>
+        <button role="radio" data-timed="0"><svg viewBox="0 0 24 24"><path d="M18.2 8.8a4.5 4.5 0 1 1 0 6.4L12 9l-6.2 6.2a4.5 4.5 0 1 1 0-6.4L12 15z"/></svg>بدون وقت</button>
+      </div>
+      <p class="timing-hint" id="timing-hint"></p>
       <div class="modes" id="modes">
         <button class="mode tone-lilac" data-mode="*"><b dir="ltr">×</b><span>ضرب</span><small>أفضل: <i data-best="*">0</i></small></button>
         <button class="mode tone-sun" data-mode="/"><b dir="ltr">÷</b><span>قسمة</span><small>أفضل: <i data-best="/">0</i></small></button>
@@ -132,7 +137,7 @@
     <!-- ٥. النهاية -->
     <section id="screen-over" class="screen">
       <div class="card result">
-        <p class="result-label">انتهى الوقت!</p>
+        <p class="result-label" id="result-label">انتهى الوقت!</p>
         <span class="badge" id="over-mode"></span>
         <div class="final-score" id="final-score">0</div>
         <p id="new-best" class="new-best" hidden>رقم قياسي جديد!</p>
@@ -140,7 +145,7 @@
           <div class="stat"><small>صح</small><strong id="st-correct">0</strong></div>
           <div class="stat"><small>خطأ</small><strong id="st-wrong">0</strong></div>
           <div class="stat"><small>أطول سلسلة</small><strong id="st-streak">0</strong></div>
-          <div class="stat"><small>الأفضل</small><strong id="st-best">0</strong></div>
+          <div class="stat"><small id="st-last-label">الأفضل</small><strong id="st-best">0</strong></div>
         </div>
       </div>
       <button id="btn-again" class="btn btn-primary btn-lg btn-block">العب مرة ثانية</button>

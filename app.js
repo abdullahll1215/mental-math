@@ -15,6 +15,7 @@
 
   let level = 'easy';
   let mode = 'mix';
+  let timed = true; // false = practice with no clock
   let state = null;
   let tick = null;
 
@@ -97,7 +98,7 @@
     const last = readJSON('mm-last', null);
     const cont = $('btn-continue');
     if (last && LEVELS[last.level] && MODE_NAME[last.mode]) {
-      $('continue-label').textContent = `${MODE_NAME[last.mode]} · ${LEVELS[last.level].name}`;
+      $('continue-label').textContent = `${MODE_NAME[last.mode]} · ${LEVELS[last.level].name}` + (last.timed === false ? ' · بدون وقت' : '');
       cont.hidden = false;
     } else {
       cont.hidden = true;
@@ -109,7 +110,7 @@
   $('btn-continue').addEventListener('click', () => {
     const last = readJSON('mm-last', null);
     if (!last) return;
-    level = last.level; mode = last.mode;
+    level = last.level; mode = last.mode; timed = last.timed !== false;
     start();
   });
 
@@ -119,7 +120,24 @@
   }));
 
   // ---------- difficulty & mode screens ----------
+  try { timed = localStorage.getItem('mm-timed') !== '0'; } catch (_) {}
+
+  function renderTiming() {
+    document.querySelectorAll('[data-timed]').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.timed === '1') === timed)));
+    $('timing-hint').textContent = timed ? 'حل أكثر شي قبل ما يخلص الوقت' : 'تدرّب على راحتك، ولما تخلص اضغط ✕ وتشوف نتيجتك';
+    $('modes').classList.toggle('untimed', !timed);
+  }
+
+  $('timing').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-timed]');
+    if (!btn) return;
+    timed = btn.dataset.timed === '1';
+    try { localStorage.setItem('mm-timed', timed ? '1' : '0'); } catch (_) {}
+    renderTiming();
+  });
+
   function openModes() {
+    renderTiming();
     setBadge($('level-badge'), LEVELS[level].name, LEVELS[level].tone);
     document.querySelectorAll('[data-best]').forEach((el) => { el.textContent = getBest(level, el.dataset.best); });
     show('mode');
@@ -141,11 +159,14 @@
 
   // ---------- game ----------
   function start() {
-    state = { score: 0, wrong: 0, streak: 0, maxStreak: 0, input: '', problem: null, endAt: Date.now() + DURATION * 1000, over: false };
+    const now = Date.now();
+    state = { score: 0, wrong: 0, streak: 0, maxStreak: 0, input: '', problem: null, startAt: now, endAt: now + DURATION * 1000, over: false };
+    screens.game.classList.toggle('untimed', !timed);
+    $('btn-quit').setAttribute('aria-label', timed ? 'خروج' : 'إنهاء وشوف النتيجة');
     $('score').textContent = '0';
     $('streak').textContent = '0';
     setBadge($('game-badge'), `${MODE_NAME[mode]} · ${LEVELS[level].name}`, LEVELS[level].tone);
-    writeJSON('mm-last', { level, mode });
+    writeJSON('mm-last', { level, mode, timed });
     next();
     show('game');
     clearInterval(tick);
@@ -167,7 +188,18 @@
     el.classList.remove('ok', 'bad');
   }
 
+  const clock = (ms) => {
+    const t = Math.floor(ms / 1000);
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  };
+
   function update() {
+    if (!timed) {
+      $('time').textContent = clock(Date.now() - state.startAt);
+      $('ring').style.strokeDashoffset = 0;
+      $('ring').classList.remove('low');
+      return;
+    }
     const left = Math.max(0, state.endAt - Date.now());
     const secs = Math.ceil(left / 1000);
     $('time').textContent = secs;
@@ -182,7 +214,18 @@
   function press(k) {
     if (!state || state.over || state.locked) return;
     if (k === 'del') { state.input = state.input.slice(0, -1); renderInput(); return; }
-    if (k === 'skip') { state.streak = 0; $('streak').textContent = '0'; next(); return; }
+    if (k === 'skip') {
+      state.streak = 0;
+      $('streak').textContent = '0';
+      if (timed) { next(); return; }
+      // Practice: show the right answer for a moment so the player learns it.
+      state.locked = true;
+      const el = $('answer');
+      el.textContent = state.problem.ans;
+      el.classList.add('reveal');
+      setTimeout(() => { if (!state.over) { el.classList.remove('reveal'); next(); } }, 1000);
+      return;
+    }
     if (state.input.length >= 4) return;
     state.input += k;
     renderInput();
@@ -217,18 +260,21 @@
     if (state.over) return;
     state.over = true;
     clearInterval(tick);
+    // Best scores only count for the timed challenge; practice still adds to totals.
     const best = getBest(level, mode);
-    const isNew = state.score > best;
+    const isNew = timed && state.score > best;
     if (isNew) setBest(state.score);
     const st = getStats();
-    writeJSON('mm-stats', { games: st.games + 1, correct: st.correct + state.score, best: Math.max(st.best, state.score) });
+    writeJSON('mm-stats', { games: st.games + 1, correct: st.correct + state.score, best: timed ? Math.max(st.best, state.score) : st.best });
+    $('result-label').textContent = timed ? 'انتهى الوقت!' : 'أحسنت!';
+    $('st-last-label').textContent = timed ? 'الأفضل' : 'الوقت';
     $('final-score').textContent = state.score;
     $('new-best').hidden = !isNew;
     $('st-correct').textContent = state.score;
     $('st-wrong').textContent = state.wrong;
     $('st-streak').textContent = state.maxStreak;
-    $('st-best').textContent = Math.max(best, state.score);
-    setBadge($('over-mode'), `${MODE_NAME[mode]} · ${LEVELS[level].name}`, LEVELS[level].tone);
+    $('st-best').textContent = timed ? Math.max(best, state.score) : clock(Date.now() - state.startAt);
+    setBadge($('over-mode'), `${MODE_NAME[mode]} · ${LEVELS[level].name}` + (timed ? '' : ' · بدون وقت'), LEVELS[level].tone);
     show('over');
   }
 
@@ -253,7 +299,8 @@
   $('btn-home').addEventListener('click', openHome);
   $('btn-quit').addEventListener('click', () => {
     if (!state || state.over) return;
-    state.over = true; // quitting doesn't count as a game
+    if (!timed) { end(); return; } // practice ends here and shows the summary
+    state.over = true; // quitting a timed game doesn't count
     clearInterval(tick);
     openHome();
   });
